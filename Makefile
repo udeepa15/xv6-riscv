@@ -155,6 +155,7 @@ UPROGS=\
 	$U/_testpri\
 	$U/_inodesize\
 	$U/_bgservice\
+	$U/_ps\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

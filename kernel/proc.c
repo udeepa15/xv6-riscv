@@ -5,6 +5,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "defs.h"
+#include "pstat.h"
 
 struct cpu cpus[NCPU];
 
@@ -712,4 +713,68 @@ procdump(void)
     printk("%d %s %s", p->pid, state, p->name);
     printk("\n");
   }
+}
+//
+// int
+// getprocs(uint64 uaddr, int max)
+// {
+//   struct proc *p;
+//   struct proc_info info;
+//   int count = 0;
+// 
+//   for(p = proc; p < &proc[NPROC] && count < max; p++){
+//     acquire(&p->lock);
+//     if(p->state != UNUSED){
+//       info.pid = p->pid;
+//       info.state = p->state;
+//       safestrcpy(info.name, p->name, sizeof(info.name));
+//       release(&p->lock);
+// 
+//       if(either_copyout(1, uaddr + count * sizeof(info), &info, sizeof(info)) < 0)
+//         return -1;
+//       count++;
+//     } else {
+//       release(&p->lock);
+//     }
+//   }
+//   return count;
+// }
+//
+int
+getprocs(uint64 uaddr, int max)
+{
+  struct proc *p;
+  struct proc_info info;
+  int count = 0;
+
+  for(p = proc; p < &proc[NPROC] && count < max; p++){
+    acquire(&wait_lock);
+    acquire(&p->lock);
+    if(p->state != UNUSED){
+      info.pid = p->pid;
+      info.ppid = p->parent ? p->parent->pid : 0;
+      info.state = p->state;
+      info.sz = p->sz;
+      info.killed = p->killed;
+      safestrcpy(info.name, p->name, sizeof(info.name));
+
+      int open_fds = 0;
+      for(int i = 0; i < NOFILE; i++){
+        if(p->ofile[i])
+          open_fds++;
+      }
+      info.fds = open_fds;
+
+      release(&p->lock);
+      release(&wait_lock);
+
+      if(either_copyout(1, uaddr + count * sizeof(info), &info, sizeof(info)) < 0)
+        return -1;
+      count++;
+    } else {
+      release(&p->lock);
+      release(&wait_lock);
+    }
+  }
+  return count;
 }

@@ -1,6 +1,7 @@
 #define SBRK_ERROR ((char *)-1)
 
 struct stat;
+struct proc_info;
 
 // system calls
 int fork(void);
@@ -58,3 +59,4 @@ uint64 getkernelstartaddr(void);
 uint64 getkernelendaddr(void);
 uint64 getkernelvariaddr(void);
 uint64 getsystemcalladdr(void);
+int getprocs(struct proc_info*, int);

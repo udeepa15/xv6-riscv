@@ -52,3 +52,4 @@ entry("getkernelvariaddr");
 entry("getsystemcalladdr");
 entry("setpriority");
 entry("getinodesize");
+entry("getprocs");

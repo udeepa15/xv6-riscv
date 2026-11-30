@@ -30,3 +30,4 @@
 #define SYS_setpriority 29
 #define SYS_sleep 30
 #define SYS_getinodesize 31
+#define SYS_getprocs 32

@@ -174,3 +174,17 @@ sys_sleep(void)
   release(&tickslock);
   return 0;
 }
+
+uint64
+sys_getprocs(void)
+{
+  uint64 uaddr;
+  int max;
+
+  argaddr(0, &uaddr);
+  argint(1, &max);
+  if(max <= 0)
+    return -1;
+
+  return getprocs(uaddr, max);
+}
